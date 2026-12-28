@@ -28,3 +28,6 @@ Prioritize **Google Cloud / GenAI skills (`google/skills`)** patterns alongside 
 - Never edit a shared `progress.md` or the teammate's progress file.
 - At the end of a work session, write a **new** concise markdown log: `docs/progress/progress_d_v1.md` (Dhruv) or `docs/progress/progress_y_v1.md` (Yash), incrementing the version (`v2`, `v3`, etc.) on subsequent runs.
 - Include only: **Completed**, **Files Changed**, **Verified Checks**, **Blockers / Notes for Teammate**.
+## Single Source of Truth (Skills & Guardrails)
+- `./AGENTS.md` and `./contracts/api_contract.md` override all other instructions.
+- `./docs/skills.md` is the canonical copy of project skills; `.agents/skills/mira/SKILL.md` is only a mirror for agent auto-discovery. Never maintain diverging rules across both—if they differ, follow `./docs/skills.md`.

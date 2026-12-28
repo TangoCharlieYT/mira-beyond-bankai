@@ -93,26 +93,26 @@ export function getVerdictMeta(verdict: Verdict): VerdictMeta {
     case 'APPROVE':
       return {
         label: 'APPROVE',
-        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        panelClass: 'border-emerald-200 bg-emerald-50/40',
-        barClass: 'bg-emerald-500',
-        dotClass: 'bg-emerald-500',
+        badgeClass: 'bg-[#E6F4EA] text-[#137333] border-[#CEEAD6]',
+        panelClass: 'border-[#CEEAD6] bg-[#E6F4EA]/55',
+        barClass: 'bg-[#1E8E3E]',
+        dotClass: 'bg-[#137333]',
       };
     case 'CONDITIONAL_CANARY':
       return {
         label: 'CONDITIONAL CANARY',
-        badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
-        panelClass: 'border-amber-200 bg-amber-50/40',
-        barClass: 'bg-amber-500',
-        dotClass: 'bg-amber-500',
+        badgeClass: 'bg-[#FEF7E0] text-[#B06000] border-[#FEEFC3]',
+        panelClass: 'border-[#FEEFC3] bg-[#FEF7E0]/60',
+        barClass: 'bg-[#F9AB00]',
+        dotClass: 'bg-[#B06000]',
       };
     case 'HOLD':
       return {
         label: 'HOLD',
-        badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
-        panelClass: 'border-rose-200 bg-rose-50/40',
-        barClass: 'bg-rose-600',
-        dotClass: 'bg-rose-600',
+        badgeClass: 'bg-[#FCE8E6] text-[#C5221F] border-[#FAD2CF]',
+        panelClass: 'border-[#FAD2CF] bg-[#FCE8E6]/55',
+        barClass: 'bg-[#D93025]',
+        dotClass: 'bg-[#C5221F]',
       };
   }
 }
@@ -120,18 +120,18 @@ export function getVerdictMeta(verdict: Verdict): VerdictMeta {
 export function getSeverityClass(severity: Severity): string {
   switch (severity) {
     case 'CRITICAL':
-      return 'bg-rose-50 text-rose-700 border-rose-200';
+      return 'bg-[#FCE8E6] text-[#C5221F] border-[#FAD2CF]';
     case 'HIGH':
-      return 'bg-amber-50 text-amber-800 border-amber-200';
+      return 'bg-[#FEF7E0] text-[#B06000] border-[#FEEFC3]';
     case 'MEDIUM':
-      return 'bg-slate-100 text-slate-700 border-slate-300';
+      return 'bg-[#E8F0FE] text-[#174EA6] border-[#D2E3FC]';
     case 'LOW':
-      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      return 'bg-[#E6F4EA] text-[#137333] border-[#CEEAD6]';
   }
 }
 
 export function getRiskBarClass(score: number): string {
-  if (score >= 70) return 'bg-rose-600';
-  if (score >= 40) return 'bg-amber-500';
-  return 'bg-emerald-500';
+  if (score >= 70) return 'bg-[#D93025]';
+  if (score >= 40) return 'bg-[#F9AB00]';
+  return 'bg-[#1E8E3E]';
 }

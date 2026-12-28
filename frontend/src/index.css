@@ -1,20 +1,173 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
-  html {
+
+  html,
+  body {
+    background-color: #F6F8FC;
+    color: #1F1F1F;
     font-family: var(--font-sans);
-    background-color: #F8F9FA;
-    color: #0F172A;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Google News calm cool canvas */
+.g-canvas-bg {
+  background-color: #F6F8FC;
+}
+
+/* Brand hover underline reveal (subtle Google 4-color accent) */
+.mira-brand {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 3px;
+}
+
+.mira-brand::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2.5px;
+  background: linear-gradient(90deg, #4285F4 0% 25%, #EA4335 25% 50%, #FBBC05 50% 75%, #34A853 75% 100%);
+  border-radius: 999px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms ease-out;
+}
+
+.mira-brand:hover::after,
+.group:hover .mira-brand::after {
+  transform: scaleX(1);
+}
+
+/* Instant left-to-right bottom-underline tab reveal (2px solid #1A73E8) */
+.g-tab {
+  position: relative;
+  transition: color 120ms ease-out, background-color 120ms ease-out;
+}
+
+.g-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background-color: #1A73E8;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 120ms ease-out;
+}
+
+.g-tab:hover::after,
+.g-tab:focus-visible::after,
+.g-tab[aria-selected="true"]::after,
+.g-tab[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+/* Calm Google News style interactive card */
+.g-card {
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid #E8ECF2;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.05);
+  transition: transform 180ms ease-out, border-color 150ms ease-out, box-shadow 180ms ease-out;
+  overflow: hidden;
+}
+
+.g-card::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: #1A73E8;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 140ms ease-out;
+}
+
+.g-card:hover {
+  transform: translateY(-2px);
+  border-color: #AECBFA;
+  box-shadow: 0 6px 16px -8px rgba(60, 64, 67, 0.16);
+}
+
+.g-card:hover::after {
+  transform: scaleX(1);
+}
+
+.g-card-active {
+  border-color: #1A73E8;
+  background: #F8FBFF;
+  box-shadow: 0 4px 12px -6px rgba(26, 115, 232, 0.2);
+}
+
+.g-card-active::after {
+  transform: scaleX(1);
+}
+
+/* Crisp Elevated White Panel (Google News style) */
+.g-panel {
+  background: #FFFFFF;
+  border: 1px solid #E8ECF2;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.06);
+}
+
+.g-panel-header {
+  background-color: #FFFFFF;
+  color: #1F1F1F;
+  border-bottom: 1px solid #E8ECF2;
+}
+
+.g-panel-header-neutral {
+  background-color: #FFFFFF;
+  color: #1F1F1F;
+  border-bottom: 1px solid #E8ECF2;
+}
+
+/* Smooth BHU-DARPAN style updates marquee */
+@keyframes miraMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.mira-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: miraMarquee 59s linear infinite;
+}
+
+.mira-marquee-track:hover,
+.mira-marquee-paused {
+  animation-play-state: paused;
 }
 
 .evidence-pulse {
@@ -23,12 +176,24 @@
 
 @keyframes evidence-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.35);
+    box-shadow: 0 0 0 0 rgba(197, 34, 31, 0.26);
   }
+
   70% {
-    box-shadow: 0 0 0 6px rgba(225, 29, 72, 0);
+    box-shadow: 0 0 0 6px rgba(197, 34, 31, 0);
   }
+
   100% {
-    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0);
+    box-shadow: 0 0 0 0 rgba(197, 34, 31, 0);
   }
+}
+
+/* Clean minimal scrollbar for horizontal tab strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

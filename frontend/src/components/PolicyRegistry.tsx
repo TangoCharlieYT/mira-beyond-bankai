@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { BookOpen, RefreshCw } from 'lucide-react';
 import type { Policy } from '../api';
 import { formatTimestamp } from '../format';
@@ -10,6 +11,8 @@ interface PolicyRegistryProps {
   onRefresh: () => void;
 }
 
+type PolicyFilter = 'all' | 'hitl_compiled' | 'seeded';
+
 export function PolicyRegistry({
   policies,
   isLoading,
@@ -17,13 +20,22 @@ export function PolicyRegistry({
   highlightedPolicyId,
   onRefresh,
 }: PolicyRegistryProps) {
+  const [filter, setFilter] = useState<PolicyFilter>('all');
+
+  const compiledCount = policies.filter((p) => p.origin === 'hitl_compiled').length;
+  const seededCount = policies.filter((p) => p.origin === 'seeded').length;
+  const visiblePolicies =
+    filter === 'all' ? policies : policies.filter((p) => p.origin === filter);
+
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <BookOpen className="h-4 w-4 text-slate-600" />
-          <h2 className="text-sm font-semibold text-slate-900">Policy Registry</h2>
-          <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-600">
+    <section className="g-panel overflow-hidden">
+      <div className="g-panel-header flex flex-wrap items-center justify-between gap-2 px-5 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <BookOpen className="h-4 w-4 text-[#1A73E8]" />
+          <h2 className="text-[13px] font-bold tracking-tight text-[#1F1F1F]">
+            Policy Registry
+          </h2>
+          <span className="rounded-full border border-[#E8ECF2] bg-[#F6F8FC] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#5F6368] tabular-nums">
             {policies.length} active
           </span>
         </div>
@@ -32,85 +44,130 @@ export function PolicyRegistry({
           type="button"
           onClick={onRefresh}
           disabled={isLoading}
-          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#E8ECF2] bg-[#F6F8FC] px-3.5 py-1 text-[11px] font-semibold text-[#444746] transition hover:border-[#D2E3FC] hover:bg-[#E8F0FE] hover:text-[#174EA6] disabled:opacity-50"
         >
           <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
         </button>
       </div>
 
-      {error ? (
-        <p className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
-          Unable to load policies from /api/policies: {error}
-        </p>
-      ) : isLoading && policies.length === 0 ? (
-        <div className="mt-3 space-y-2">
-          {[0, 1].map((slot) => (
-            <div
-              key={slot}
-              className="h-16 animate-pulse rounded-lg border border-slate-200 bg-slate-50"
-            />
-          ))}
-        </div>
-      ) : policies.length === 0 ? (
-        <p className="mt-3 text-xs text-slate-500">No policies currently registered.</p>
-      ) : (
-        <div className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200">
-          {policies.map((policy) => {
-            const isCompiled = policy.origin === 'hitl_compiled';
-            const isNew = highlightedPolicyId === policy.policy_id;
-            return (
-              <article
-                key={policy.policy_id}
-                className={`p-3.5 transition ${isNew ? 'bg-emerald-50/50' : 'bg-white'}`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-slate-900">
-                      {policy.policy_id}
-                    </span>
-                    <h3 className="text-xs font-semibold text-slate-900">
-                      {policy.title}
-                    </h3>
-                    <span
-                      className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide ${
-                        isCompiled
-                          ? 'border-amber-200 bg-amber-50 text-amber-800'
-                          : 'border-slate-200 bg-slate-50 text-slate-600'
-                      }`}
-                    >
-                      {isCompiled ? 'hitl_compiled' : 'seeded'}
+      {/* Underline Filter Tabs */}
+      <div
+        role="tablist"
+        aria-label="Policy origin filter"
+        className="no-scrollbar flex gap-5 overflow-x-auto border-b border-[#E8ECF2] bg-[#F6F8FC]/60 px-5"
+      >
+        {(
+          [
+            { id: 'all', label: `All (${policies.length})` },
+            { id: 'hitl_compiled', label: `HITL Compiled (${compiledCount})` },
+            { id: 'seeded', label: `Seeded (${seededCount})` },
+          ] as const
+        ).map((tab) => {
+          const isSelected = filter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => setFilter(tab.id)}
+              className={`g-tab shrink-0 px-1 py-2.5 text-xs font-semibold focus:outline-none ${
+                isSelected ? 'text-[#1A73E8]' : 'text-[#5F6368] hover:text-[#1A73E8]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="p-5">
+        {error ? (
+          <p className="rounded-lg border border-[#FAD2CF] bg-[#FCE8E6] px-3.5 py-2.5 text-xs text-[#D93025]">
+            Unable to load policies from /api/policies: {error}
+          </p>
+        ) : isLoading && policies.length === 0 ? (
+          <div className="space-y-2.5">
+            {[0, 1].map((slot) => (
+              <div
+                key={slot}
+                className="h-16 animate-pulse rounded-lg bg-[#F1F3F4]"
+              />
+            ))}
+          </div>
+        ) : visiblePolicies.length === 0 ? (
+          <p className="rounded-lg border border-[#E8EAED] bg-[#F8F9FA] px-4 py-4 text-center text-xs text-[#5F6368]">
+            {filter === 'hitl_compiled'
+              ? 'No HITL-compiled policies yet. Click Deny & Enforce on an audit to compile one.'
+              : 'No policies currently registered in this view.'}
+          </p>
+        ) : (
+          <div className="divide-y divide-[#E8ECF2] rounded-xl border border-[#E8ECF2]">
+            {visiblePolicies.map((policy) => {
+              const isCompiled = policy.origin === 'hitl_compiled';
+              const isNew = highlightedPolicyId === policy.policy_id;
+              return (
+                <article
+                  key={policy.policy_id}
+                  className={`p-4 transition-colors ${
+                    isNew ? 'bg-[#E6F4EA]/55' : 'bg-white hover:bg-[#F6F8FC]'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[#174EA6]">
+                        {policy.policy_id}
+                      </span>
+                      <h3 className="text-[13px] font-bold text-[#1F1F1F]">
+                        {policy.title}
+                      </h3>
+                      <span
+                        className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide ${
+                          isCompiled
+                            ? 'border-[#FEEFC3] bg-[#FEF7E0] text-[#B06000]'
+                            : 'border-[#E8ECF2] bg-[#F6F8FC] text-[#5F6368]'
+                        }`}
+                      >
+                        {isCompiled ? 'hitl_compiled' : 'seeded'}
+                      </span>
+                    </div>
+
+                    <span className="font-mono text-[10px] text-[#5F6368] tabular-nums">
+                      {formatTimestamp(policy.created_at)}
                     </span>
                   </div>
 
-                  <span className="font-mono text-[10px] text-slate-400">
-                    {formatTimestamp(policy.created_at)}
-                  </span>
-                </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#444746]">
+                    {policy.rule_summary}
+                  </p>
 
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                  {policy.rule_summary}
-                </p>
-
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] text-slate-500">
-                  <span>
-                    gateway:{' '}
-                    <span className="text-slate-700">{policy.trigger_gateway}</span>
-                  </span>
-                  <span>
-                    action:{' '}
-                    <span className="text-slate-700">{policy.trigger_action}</span>
-                  </span>
-                  <span>
-                    signed_by:{' '}
-                    <span className="text-slate-700">{policy.signed_by}</span>
-                  </span>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
+                  <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-[#5F6368]">
+                    <span>
+                      gateway:{' '}
+                      <span className="font-semibold text-[#444746]">
+                        {policy.trigger_gateway}
+                      </span>
+                    </span>
+                    <span>
+                      action:{' '}
+                      <span className="font-semibold text-[#444746]">
+                        {policy.trigger_action}
+                      </span>
+                    </span>
+                    <span>
+                      signed_by:{' '}
+                      <span className="font-semibold text-[#444746]">
+                        {policy.signed_by}
+                      </span>
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

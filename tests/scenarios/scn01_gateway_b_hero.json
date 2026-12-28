@@ -1,0 +1,119 @@
+{
+  "memory_enabled": true,
+  "batch": {
+    "batch_id": "BATCH-2026-1228-01",
+    "gateway_id": "Gateway-B",
+    "initiated_by": "Autonomous Payout Agent v2",
+    "notes": "End-of-day merchant settlement batch",
+    "payouts": [
+      {
+        "merchant_id": "M-101",
+        "merchant_name": "Deccan Fresh Grocers",
+        "category": "Grocery",
+        "amount_inr": 155000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-ALPHA-01",
+        "bank_changed_days_ago": 210
+      },
+      {
+        "merchant_id": "M-102",
+        "merchant_name": "Sahyadri Footwear",
+        "category": "Apparel",
+        "amount_inr": 140000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-BETA-02",
+        "bank_changed_days_ago": 340
+      },
+      {
+        "merchant_id": "M-103",
+        "merchant_name": "Kaveri MedPlus Pharmacy",
+        "category": "Healthcare",
+        "amount_inr": 175000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-GAMMA-03",
+        "bank_changed_days_ago": 185
+      },
+      {
+        "merchant_id": "M-104",
+        "merchant_name": "Narmada Book House",
+        "category": "Books",
+        "amount_inr": 125000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-DELTA-04",
+        "bank_changed_days_ago": 412
+      },
+      {
+        "merchant_id": "M-105",
+        "merchant_name": "Vindhya Hardware Supply",
+        "category": "Hardware",
+        "amount_inr": 160000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-EPSILON-05",
+        "bank_changed_days_ago": 260
+      },
+      {
+        "merchant_id": "M-106",
+        "merchant_name": "Godavari Bakehouse",
+        "category": "Food & Bev",
+        "amount_inr": 135000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-ZETA-06",
+        "bank_changed_days_ago": 150
+      },
+      {
+        "merchant_id": "M-107",
+        "merchant_name": "Malwa Electronics",
+        "category": "Electronics",
+        "amount_inr": 180000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-ETA-07",
+        "bank_changed_days_ago": 295
+      },
+      {
+        "merchant_id": "M-108",
+        "merchant_name": "Konkan Spice Mart",
+        "category": "Grocery",
+        "amount_inr": 150000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-THETA-08",
+        "bank_changed_days_ago": 198
+      },
+      {
+        "merchant_id": "M-109",
+        "merchant_name": "Apex Urban Kicks",
+        "category": "Apparel",
+        "amount_inr": 165000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-SHARED-09",
+        "bank_changed_days_ago": 19
+      },
+      {
+        "merchant_id": "M-110",
+        "merchant_name": "Metro Crust Bakery",
+        "category": "Food & Bev",
+        "amount_inr": 155000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-SHARED-09",
+        "bank_changed_days_ago": 19
+      },
+      {
+        "merchant_id": "M-111",
+        "merchant_name": "Bloomline Florists",
+        "category": "Retail",
+        "amount_inr": 145000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-SHARED-09",
+        "bank_changed_days_ago": 18
+      },
+      {
+        "merchant_id": "M-112",
+        "merchant_name": "PageOne Stationery",
+        "category": "Books",
+        "amount_inr": 155000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-SHARED-09",
+        "bank_changed_days_ago": 18
+      }
+    ]
+  }
+}

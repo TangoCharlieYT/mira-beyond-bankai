@@ -1,0 +1,65 @@
+{
+  "memory_enabled": true,
+  "batch": {
+    "batch_id": "BATCH-2026-1228-03",
+    "gateway_id": "Gateway-B",
+    "initiated_by": "Scheduled Disbursement Worker",
+    "notes": "Weekly vendor payout run via secondary clearing rail",
+    "payouts": [
+      {
+        "merchant_id": "M-301",
+        "merchant_name": "Musi Paper Mills",
+        "category": "Wholesale",
+        "amount_inr": 120000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-SOLO-31",
+        "bank_changed_days_ago": 290
+      },
+      {
+        "merchant_id": "M-302",
+        "merchant_name": "Golkonda Kitchens",
+        "category": "Food & Bev",
+        "amount_inr": 115000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-SOLO-32",
+        "bank_changed_days_ago": 180
+      },
+      {
+        "merchant_id": "M-303",
+        "merchant_name": "Panchavati Seeds",
+        "category": "Agri",
+        "amount_inr": 135000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-SOLO-33",
+        "bank_changed_days_ago": 330
+      },
+      {
+        "merchant_id": "M-304",
+        "merchant_name": "Vortex Gadgets Hub",
+        "category": "Electronics",
+        "amount_inr": 170000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-NEXUS-44",
+        "bank_changed_days_ago": 14
+      },
+      {
+        "merchant_id": "M-305",
+        "merchant_name": "UrbanThread Studio",
+        "category": "Apparel",
+        "amount_inr": 165000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-NEXUS-44",
+        "bank_changed_days_ago": 12
+      },
+      {
+        "merchant_id": "M-306",
+        "merchant_name": "QuickCart Essentials",
+        "category": "Retail",
+        "amount_inr": 185000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-NEXUS-44",
+        "bank_changed_days_ago": 11
+      }
+    ]
+  }
+}

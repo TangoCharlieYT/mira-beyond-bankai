@@ -1,0 +1,47 @@
+{
+  "memory_enabled": true,
+  "batch": {
+    "batch_id": "BATCH-2026-1228-04",
+    "gateway_id": "Gateway-B",
+    "initiated_by": "Autonomous Payout Agent v2",
+    "notes": "Off-cycle expedited release request",
+    "payouts": [
+      {
+        "merchant_id": "M-401",
+        "merchant_name": "Orion Mobile Accessories",
+        "category": "Electronics",
+        "amount_inr": 198000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-SHARED-09",
+        "bank_changed_days_ago": 6
+      },
+      {
+        "merchant_id": "M-402",
+        "merchant_name": "Crestline Home Goods",
+        "category": "Retail",
+        "amount_inr": 196500,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-SHARED-09",
+        "bank_changed_days_ago": 5
+      },
+      {
+        "merchant_id": "M-403",
+        "merchant_name": "Nova Fitness Gear",
+        "category": "Sports",
+        "amount_inr": 199000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-SHARED-09",
+        "bank_changed_days_ago": 8
+      },
+      {
+        "merchant_id": "M-404",
+        "merchant_name": "Pinnacle Dry Fruits",
+        "category": "Grocery",
+        "amount_inr": 197500,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-SHARED-09",
+        "bank_changed_days_ago": 4
+      }
+    ]
+  }
+}

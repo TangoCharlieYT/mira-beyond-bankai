@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowRight,
   Brain,
   CheckCircle2,
   ChevronDown,
@@ -34,6 +33,58 @@ type ValidationResult =
   | { ok: true; batch: PayoutBatch }
   | { ok: false; error: string };
 
+const SCENARIO_TOP_BARS = [
+  'border-t-[#4285F4]',
+  'border-t-[#34A853]',
+  'border-t-[#FBBC05]',
+  'border-t-[#EA4335]',
+] as const;
+
+const SCENARIO_BADGE_TINTS = [
+  'border-[#D2E3FC] bg-[#E8F0FE] text-[#174EA6]',
+  'border-[#CEEAD6] bg-[#E6F4EA] text-[#137333]',
+  'border-[#FEEFC3] bg-[#FEF7E0] text-[#B06000]',
+  'border-[#FAD2CF] bg-[#FCE8E6] text-[#C5221F]',
+] as const;
+
+interface ExpectedPill {
+  text: string;
+  className: string;
+}
+
+function parseExpectedPills(raw: string): ExpectedPill[] {
+  const segments = raw
+    .split('|')
+    .map((part) => part.replace(/->/g, '→').trim())
+    .filter((part) => part.length > 0);
+
+  return segments.map((text) => {
+    const upper = text.toUpperCase();
+    if (upper.includes('CONDITIONAL_CANARY')) {
+      return {
+        text,
+        className: 'border-[#FEEFC3] bg-[#FEF7E0] text-[#B06000]',
+      };
+    }
+    if (upper.includes('HOLD')) {
+      return {
+        text,
+        className: 'border-[#FAD2CF] bg-[#FCE8E6] text-[#C5221F]',
+      };
+    }
+    if (upper.includes('APPROVE')) {
+      return {
+        text,
+        className: 'border-[#CEEAD6] bg-[#E6F4EA] text-[#137333]',
+      };
+    }
+    return {
+      text,
+      className: 'border-[#D2E3FC] bg-[#E8F0FE] text-[#174EA6]',
+    };
+  });
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -56,9 +107,9 @@ function validatePayoutItem(item: unknown, index: number): PayoutItem | string {
   if (
     typeof item.amount_inr !== 'number' ||
     !Number.isFinite(item.amount_inr) ||
-    item.amount_inr <= 0
+    item.amount_inr < 0
   ) {
-    return `payouts[${index}].amount_inr must be a positive number.`;
+    return `payouts[${index}].amount_inr must be a non-negative number.`;
   }
   if (typeof item.kyc_verified !== 'boolean') {
     return `payouts[${index}].kyc_verified must be a boolean.`;
@@ -223,38 +274,32 @@ export function ScenarioBar({
   const liveValidation = isDirty ? parseAndValidateBatch(jsonText) : null;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Payout Batch Scenarios
+    <section className="g-panel overflow-hidden">
+      {/* Crisp White Header Strip (Google News style) */}
+      <div className="g-panel-header flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+        <div className="flex items-center gap-2.5 text-[13px] font-bold tracking-tight text-[#1F1F1F]">
+          <span>Payout Batch Scenarios</span>
+          {scenarios.length > 0 && (
+            <span className="rounded-full border border-[#E8ECF2] bg-[#F6F8FC] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#5F6368] tabular-nums">
+              {scenarios.length} loaded
             </span>
-            {scenarios.length > 0 && (
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600">
-                {scenarios.length} loaded
-              </span>
-            )}
-          </div>
-          {selectedScenario && (
-            <p className="mt-1 text-xs text-slate-600">{selectedScenario.description}</p>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Safe toggle: updates React state only, never triggers /api/audit */}
           <div
-            className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5"
+            className="inline-flex items-center rounded-full border border-[#E8ECF2] bg-[#F6F8FC] p-0.5"
             role="group"
             aria-label="Memory mode toggle"
           >
             <button
               type="button"
               onClick={() => onToggleMemory(false)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+              className={`rounded-full px-3.5 py-1 text-xs font-semibold transition ${
                 !memoryEnabled
-                  ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
-                  : 'text-slate-500 hover:text-slate-700'
+                  ? 'bg-white text-[#1F1F1F] shadow-[0_1px_2px_rgba(60,64,67,0.08)]'
+                  : 'text-[#5F6368] hover:text-[#1F1F1F]'
               }`}
               aria-pressed={!memoryEnabled}
             >
@@ -263,10 +308,10 @@ export function ScenarioBar({
             <button
               type="button"
               onClick={() => onToggleMemory(true)}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition ${
                 memoryEnabled
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700'
+                  ? 'bg-[#E6F4EA] text-[#137333]'
+                  : 'text-[#5F6368] hover:text-[#137333]'
               }`}
               aria-pressed={memoryEnabled}
             >
@@ -279,7 +324,7 @@ export function ScenarioBar({
             type="button"
             onClick={handleRunClick}
             disabled={isAuditing || !selectedScenario}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#1A73E8] px-5 py-2 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(26,115,232,0.28)] transition hover:bg-[#1765CC] disabled:cursor-not-allowed disabled:bg-[#DADCE0] disabled:text-[#5F6368] disabled:shadow-none"
           >
             {isAuditing ? (
               <>
@@ -296,58 +341,76 @@ export function ScenarioBar({
         </div>
       </div>
 
-      {/* Scenario Cards */}
-      <div className="mt-4">
+      {/* Selected Scenario Description */}
+      {selectedScenario && (
+        <div className="border-b border-[#E8ECF2] bg-[#F6F8FC]/60 px-5 py-2.5 text-xs font-medium text-[#444746]">
+          {selectedScenario.description}
+        </div>
+      )}
+
+      {/* 4 Scenario Cards with Google 4-color top accent bars */}
+      <div className="p-5">
         {scenariosLoading ? (
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             {[0, 1, 2, 3].map((slot) => (
               <div
                 key={slot}
-                className="h-20 animate-pulse rounded-lg border border-slate-200 bg-slate-50"
+                className="h-24 animate-pulse rounded-xl border border-[#E8EAED] bg-[#F1F3F4]"
               />
             ))}
           </div>
         ) : scenariosError ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#FAD2CF] bg-[#FCE8E6] px-3.5 py-2.5 text-xs text-[#D93025]">
             <span>Unable to load scenarios from /api/scenarios: {scenariosError}</span>
             <button
               type="button"
               onClick={onRetryLoadScenarios}
-              className="rounded border border-rose-300 bg-white px-2.5 py-1 font-medium text-rose-700 transition hover:bg-rose-50"
+              className="rounded border border-[#FAD2CF] bg-white px-2.5 py-1 font-semibold text-[#D93025] transition hover:bg-[#FCE8E6]"
             >
               Retry
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-            {scenarios.map((scenario) => {
+          <div
+            role="tablist"
+            aria-label="Scenario selector"
+            className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {scenarios.map((scenario, idx) => {
               const isSelected = scenario.scenario_id === selectedScenarioId;
               const totalInr = sumPayouts(scenario.payload.payouts);
+              const topBarClass =
+                SCENARIO_TOP_BARS[idx % SCENARIO_TOP_BARS.length] ?? 'border-t-[#4285F4]';
+              const badgeTint =
+                SCENARIO_BADGE_TINTS[idx % SCENARIO_BADGE_TINTS.length] ??
+                'border-[#D2E3FC] bg-[#E8F0FE] text-[#1A73E8]';
               return (
                 <button
                   key={scenario.scenario_id}
                   type="button"
+                  role="tab"
+                  aria-selected={isSelected}
                   onClick={() => onSelectScenario(scenario.scenario_id)}
-                  className={`flex flex-col rounded-lg border p-3 text-left transition ${
-                    isSelected
-                      ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900/10'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
+                  className={`g-card flex flex-col rounded-xl border-t-4 ${topBarClass} p-4 text-left focus:outline-none ${
+                    isSelected ? 'g-card-active' : ''
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-semibold text-slate-600">
+                    <span
+                      className={`rounded border px-2 py-0.5 font-mono text-[10px] font-bold ${badgeTint}`}
+                    >
                       {scenario.scenario_id}
                     </span>
-                    <span className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600">
+                    <span className="rounded border border-[#E8EAED] bg-[#F8F9FA] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#5F6368]">
                       {scenario.payload.gateway_id}
                     </span>
                   </div>
-                  <div className="mt-1.5 line-clamp-2 text-xs font-semibold leading-snug text-slate-900">
+                  <div className="mt-2 line-clamp-2 text-[13px] font-bold leading-snug text-[#202124]">
                     {scenario.label}
                   </div>
-                  <div className="mt-auto flex items-center justify-between pt-2 font-mono text-[11px] text-slate-500 tabular-nums">
+                  <div className="mt-auto flex items-center justify-between border-t border-[#E8EAED] pt-2.5 font-mono text-[11px] text-[#5F6368] tabular-nums">
                     <span>{scenario.payload.payouts.length} merchants</span>
-                    <span className="font-medium text-slate-700">
+                    <span className="font-bold text-[#202124]">
                       {formatInrCompact(totalInr)}
                     </span>
                   </div>
@@ -358,15 +421,25 @@ export function ScenarioBar({
         )}
       </div>
 
-      {/* Hint, Custom JSON Toggle & Pinned Baseline Chip */}
-      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+      {/* Expected Pill Strip, Custom JSON Toggle & Pinned Baseline Chip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8ECF2] bg-[#F6F8FC]/60 px-5 py-2.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-[#5F6368]">
             {selectedScenario ? (
               <>
-                <ArrowRight className="h-3 w-3 shrink-0 text-slate-400" />
-                <span className="font-medium text-slate-600">Expected:</span>
-                <span>{selectedScenario.expected_demo_behavior}</span>
+                <span className="mr-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5F6368]">
+                  EXPECTED
+                </span>
+                {parseExpectedPills(selectedScenario.expected_demo_behavior).map(
+                  (pill, idx) => (
+                    <span
+                      key={`${selectedScenario.scenario_id}-exp-${idx}`}
+                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${pill.className}`}
+                    >
+                      {pill.text}
+                    </span>
+                  ),
+                )}
               </>
             ) : (
               <span>
@@ -380,88 +453,97 @@ export function ScenarioBar({
               type="button"
               onClick={handleToggleEditor}
               aria-expanded={editorOpen}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
+              data-active={editorOpen}
+              className={`g-tab inline-flex shrink-0 items-center gap-1.5 px-1.5 py-1 text-xs font-semibold focus:outline-none ${
                 isDirty
                   ? jsonError || liveValidation?.ok === false
-                    ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                    : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                    ? 'text-[#D93025]'
+                    : 'text-[#B06000]'
+                  : editorOpen
+                    ? 'text-[#1A73E8]'
+                    : 'text-[#5F6368] hover:text-[#1A73E8]'
               }`}
             >
-              <Code2 className="h-3 w-3" />
+              <Code2 className="h-3.5 w-3.5" />
               <span>Custom JSON</span>
               {isDirty && (
-                <span className="rounded bg-white/80 px-1 py-0.2 font-mono text-[9px] font-semibold uppercase">
+                <span
+                  className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${
+                    liveValidation?.ok === false
+                      ? 'bg-[#FCE8E6] text-[#D93025]'
+                      : 'bg-[#FEF7E0] text-[#B06000]'
+                  }`}
+                >
                   {liveValidation?.ok === false ? 'invalid' : 'edited'}
                 </span>
               )}
               {editorOpen ? (
-                <ChevronUp className="h-3 w-3" />
+                <ChevronUp className="h-3.5 w-3.5" />
               ) : (
-                <ChevronDown className="h-3 w-3" />
+                <ChevronDown className="h-3.5 w-3.5" />
               )}
             </button>
           )}
         </div>
 
         {baselineAudit ? (
-          <div className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-700">
-            <Pin className="h-3 w-3 text-slate-500" />
-            <span className="font-medium text-slate-600">Baseline (Memory OFF):</span>
+          <div className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-[#DADCE0] bg-white px-3 py-1 text-[11px] text-[#3C4043]">
+            <Pin className="h-3 w-3 text-[#1A73E8]" />
+            <span className="font-semibold text-[#202124]">Baseline (OFF):</span>
             <span
-              className={`rounded border px-1.5 py-0.2 font-mono text-[10px] font-semibold ${getVerdictMeta(baselineAudit.verdict).badgeClass}`}
+              className={`rounded border px-1.5 py-0.2 font-mono text-[10px] font-bold ${getVerdictMeta(baselineAudit.verdict).badgeClass}`}
             >
               {baselineAudit.verdict}
             </span>
-            <span className="font-mono text-[10px] text-slate-500 tabular-nums">
+            <span className="font-mono text-[10px] text-[#5F6368] tabular-nums">
               {baselineAudit.split_decision.approved_count} approved ·{' '}
               {baselineAudit.split_decision.held_count} held ·{' '}
               {baselineAudit.recalled_evidence.length} evidence
             </span>
           </div>
         ) : (
-          <span className="font-mono text-[10px] text-slate-400">
-            Tip: Run Memory OFF first to pin the stateless baseline chip
+          <span className="font-mono text-[10px] font-medium text-[#5F6368]">
+            Run Memory OFF first to pin the stateless baseline
           </span>
         )}
       </div>
 
       {/* Collapsible Custom JSON Payload Editor */}
       {editorOpen && selectedScenario && (
-        <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+        <div className="border-t border-[#E8EAED] bg-[#F8F9FA] px-5 py-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-600">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#5F6368]">
                 PayoutBatch JSON Payload
               </span>
               {jsonError ? (
-                <span className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-rose-700">
+                <span className="inline-flex items-center gap-1 rounded border border-[#FAD2CF] bg-[#FCE8E6] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#D93025]">
                   <ShieldAlert className="h-3 w-3" />
                   Invalid
                 </span>
               ) : liveValidation?.ok ? (
-                <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded border border-[#CEEAD6] bg-[#E6F4EA] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1E8E3E]">
                   <CheckCircle2 className="h-3 w-3" />
                   Valid ({liveValidation.batch.payouts.length} merchants)
                 </span>
               ) : liveValidation && !liveValidation.ok ? (
-                <span className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-rose-700">
+                <span className="inline-flex items-center gap-1 rounded border border-[#FAD2CF] bg-[#FCE8E6] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#D93025]">
                   <ShieldAlert className="h-3 w-3" />
                   Invalid
                 </span>
               ) : (
-                <span className="font-mono text-[10px] text-slate-400">
+                <span className="font-mono text-[10px] text-[#5F6368]">
                   Matches {selectedScenario.scenario_id}
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleFormatJson}
                 disabled={isAuditing}
-                className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-lg border border-[#DADCE0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#3C4043] transition hover:border-[#1A73E8] hover:text-[#1A73E8] disabled:opacity-50"
               >
                 Format
               </button>
@@ -469,7 +551,7 @@ export function ScenarioBar({
                 type="button"
                 onClick={handleResetJson}
                 disabled={isAuditing || !isDirty}
-                className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#DADCE0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#3C4043] transition hover:border-[#1A73E8] hover:bg-[#E8F0FE] hover:text-[#1A73E8] disabled:opacity-50"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Reset to Scenario</span>
@@ -484,25 +566,27 @@ export function ScenarioBar({
             spellCheck={false}
             rows={12}
             aria-label="Custom PayoutBatch JSON payload"
-            className={`mt-2 w-full rounded-lg border bg-white p-3 font-mono text-[11px] leading-relaxed text-slate-800 focus:outline-none focus:ring-1 disabled:bg-slate-100 ${
+            className={`mt-2.5 w-full rounded-lg border bg-white p-3.5 font-mono text-[11px] leading-relaxed text-[#202124] transition focus:outline-none focus:ring-2 disabled:bg-[#F1F3F4] ${
               jsonError || liveValidation?.ok === false
-                ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500'
-                : 'border-slate-200 focus:border-slate-900 focus:ring-slate-900'
+                ? 'border-[#D93025] focus:border-[#D93025] focus:ring-[#D93025]/15'
+                : 'border-[#DADCE0] focus:border-[#1A73E8] focus:ring-[#1A73E8]/15'
             }`}
           />
 
-          {(jsonError ?? (liveValidation && !liveValidation.ok ? liveValidation.error : null)) && (
-            <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-rose-700">
+          {(jsonError ??
+            (liveValidation && !liveValidation.ok ? liveValidation.error : null)) && (
+            <p className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-[#D93025]">
               <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
               <span>
-                {jsonError ?? (liveValidation && !liveValidation.ok ? liveValidation.error : '')}
+                {jsonError ??
+                  (liveValidation && !liveValidation.ok ? liveValidation.error : '')}
               </span>
             </p>
           )}
 
-          <p className="mt-1.5 text-[11px] text-slate-500">
+          <p className="mt-2 text-[11px] text-[#5F6368]">
             Edit any merchant, gateway, or INR amount above. JSON syntax and{' '}
-            <code className="rounded bg-slate-200/60 px-1 font-mono text-[10px]">
+            <code className="rounded border border-[#E8EAED] bg-white px-1 py-0.5 font-mono text-[10px] text-[#1A73E8]">
               PayoutBatch
             </code>{' '}
             fields are validated before submitting via <strong>Run Audit</strong>.

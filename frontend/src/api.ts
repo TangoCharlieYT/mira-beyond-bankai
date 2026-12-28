@@ -94,7 +94,7 @@ export interface SplitMerchantDecision {
 }
 
 export interface SplitDecision {
-  recommended_clean_gateway: string;
+  recommended_clean_gateway: string | null;
   approved_count: number;
   held_count: number;
   approved_total_inr: number;

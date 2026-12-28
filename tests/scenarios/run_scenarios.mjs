@@ -65,6 +65,11 @@ function assertAuditShape(data, memoryEnabled, label) {
   assert.ok(VERDICTS.has(data.verdict), `${label}: invalid verdict "${data.verdict}"`);
   assert.equal(typeof data.risk_score, 'number', `${label}: risk_score must be number`);
   assert.ok(Array.isArray(data.recalled_evidence), `${label}: recalled_evidence must be array`);
+  assert.ok(
+    data.split_decision.recommended_clean_gateway === null ||
+      typeof data.split_decision.recommended_clean_gateway === 'string',
+    `${label}: recommended_clean_gateway must be string or null`,
+  );
 
   for (const ev of data.recalled_evidence) {
     assert.ok(EVIDENCE_TYPES.has(ev.evidence_type), `${label}: invalid evidence_type`);
@@ -211,6 +216,11 @@ async function main() {
     assert.equal(data.split_decision.held_count, 3);
     assert.equal(data.split_decision.approved_total_inr, 370000);
     assert.equal(data.split_decision.held_total_inr, 520000);
+    const recalledIds = data.recalled_evidence.map((e) => e.evidence_id);
+    assert.ok(
+      recalledIds.includes(compiledPolicyId),
+      `Expected SCN-03 to recall newly compiled policy ${compiledPolicyId}, got [${recalledIds.join(', ')}]`,
+    );
   });
 
   await step('SCN-04 Concentrated Threshold Clustering -> HOLD (0/4)', async () => {

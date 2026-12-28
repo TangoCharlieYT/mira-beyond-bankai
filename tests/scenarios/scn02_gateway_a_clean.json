@@ -1,0 +1,65 @@
+{
+  "memory_enabled": true,
+  "batch": {
+    "batch_id": "BATCH-2026-1228-02",
+    "gateway_id": "Gateway-A",
+    "initiated_by": "Autonomous Payout Agent v2",
+    "notes": "Routine afternoon settlement on primary rail",
+    "payouts": [
+      {
+        "merchant_id": "M-201",
+        "merchant_name": "Satpura Dairy Co",
+        "category": "Grocery",
+        "amount_inr": 110000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-CLEAN-21",
+        "bank_changed_days_ago": 420
+      },
+      {
+        "merchant_id": "M-202",
+        "merchant_name": "Indrayani Textiles",
+        "category": "Apparel",
+        "amount_inr": 95000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-CLEAN-22",
+        "bank_changed_days_ago": 310
+      },
+      {
+        "merchant_id": "M-203",
+        "merchant_name": "Surya Diagnostics",
+        "category": "Healthcare",
+        "amount_inr": 145000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-CLEAN-23",
+        "bank_changed_days_ago": 275
+      },
+      {
+        "merchant_id": "M-204",
+        "merchant_name": "Charminar Roasters",
+        "category": "Food & Bev",
+        "amount_inr": 80000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-CLEAN-24",
+        "bank_changed_days_ago": 190
+      },
+      {
+        "merchant_id": "M-205",
+        "merchant_name": "Tapi Auto Spares",
+        "category": "Automotive",
+        "amount_inr": 130000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-CLEAN-25",
+        "bank_changed_days_ago": 365
+      },
+      {
+        "merchant_id": "M-206",
+        "merchant_name": "Banjara Opticals",
+        "category": "Retail",
+        "amount_inr": 120000,
+        "kyc_verified": true,
+        "aggregator_id": "AGG-CLEAN-26",
+        "bank_changed_days_ago": 240
+      }
+    ]
+  }
+}

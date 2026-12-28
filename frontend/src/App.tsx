@@ -16,6 +16,7 @@ import {
   type Scenario,
 } from './api';
 import { Header } from './components/Header';
+import { UpdatesTicker } from './components/UpdatesTicker';
 import { ScenarioBar } from './components/ScenarioBar';
 import { BatchOverviewCard } from './components/BatchOverviewCard';
 import { EvidenceAndPersonaPanel } from './components/EvidenceAndPersonaPanel';
@@ -252,7 +253,7 @@ export function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8F9FA] text-slate-900">
+    <div className="g-canvas-bg flex min-h-screen flex-col text-[#1F1F1F]">
       <Header
         health={health}
         healthError={healthError}
@@ -260,14 +261,16 @@ export function App() {
         onReset={() => void handleResetDemo()}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-4 py-5 sm:px-6">
+      <UpdatesTicker />
+
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-6 py-5">
         {resetNotice && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="g-panel flex items-center justify-between gap-3 px-4 py-2.5 text-xs font-medium text-[#444746]">
             <span>{resetNotice}</span>
             <button
               type="button"
               onClick={() => setResetNotice(null)}
-              className="font-mono text-[10px] text-slate-400 hover:text-slate-700"
+              className="g-tab font-mono text-[10px] font-bold text-[#1A73E8]"
             >
               DISMISS
             </button>

@@ -105,6 +105,7 @@ def compile_override_policy(
         system_instruction=system_instruction,
         prompt=prompt,
         schema_cls=_CompiledPolicyOutput,
+        thinking_level=settings.FAST_THINKING_LEVEL,
     )
 
     title = compiled.title.strip() or f"Hold Linked {run.gateway_id} Override Rule"

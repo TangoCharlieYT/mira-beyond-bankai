@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     FAST_MODEL: str = "gemini-4-helium"
     ESCALATION_MODEL: str = "gemini-4-carbon"
     EMBEDDING_MODEL: str = "gemini-embedding-001"
+    FAST_THINKING_LEVEL: str = "MEDIUM"
+    ESCALATION_THINKING_LEVEL: str = "LOW"
     GEMINI_API_VERSION: str = "v1"
     DATABASE_URL: str = "sqlite:///./mira.db"
     PORT: int = 8080

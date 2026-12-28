@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 from time import perf_counter
 from typing import Any, Optional, TypeVar
 
@@ -23,6 +24,7 @@ from backend.schemas import (
 )
 
 T = TypeVar("T", bound=BaseModel)
+logger = logging.getLogger(__name__)
 
 
 class _StatelessCheckOutput(BaseModel):
@@ -76,19 +78,43 @@ def _strip_code_fences(raw: str) -> str:
     return text
 
 
+def _resolve_thinking_config(
+    level_name: Optional[str],
+    model: str,
+) -> Optional[types.ThinkingConfig]:
+    if not level_name:
+        return None
+    normalized = level_name.strip().upper()
+    if not normalized:
+        return None
+    try:
+        level_enum = types.ThinkingLevel[normalized]
+    except KeyError:
+        logger.warning("Unknown thinking level '%s' for %s; skipping thinking_config.", level_name, model)
+        return None
+    if level_enum == types.ThinkingLevel.MINIMAL and "carbon" in model.lower():
+        logger.warning("Ignoring MINIMAL thinking level for %s.", model)
+        return None
+    return types.ThinkingConfig(thinking_level=level_enum)
+
+
 def generate_structured(
     model: str,
     system_instruction: str,
     prompt: str,
     schema_cls: type[T],
+    thinking_level: Optional[str] = None,
 ) -> tuple[T, tuple[int, int, int]]:
     client = get_genai_client()
-    config = types.GenerateContentConfig(
-        system_instruction=system_instruction,
-        temperature=0.1,
-        response_mime_type="application/json",
-        response_schema=schema_cls,
-    )
+    thinking_config = _resolve_thinking_config(thinking_level, model)
+    config_kwargs: dict[str, Any] = {
+        "system_instruction": system_instruction,
+        "response_mime_type": "application/json",
+        "response_schema": schema_cls,
+    }
+    if thinking_config is not None:
+        config_kwargs["thinking_config"] = thinking_config
+    config = types.GenerateContentConfig(**config_kwargs)
     try:
         response = client.models.generate_content(
             model=model,
@@ -98,16 +124,17 @@ def generate_structured(
     except ClientError as exc:
         err_text = str(exc).lower()
         if "schema" in err_text or "additional" in err_text or "unsupported" in err_text:
-            fallback_config = types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                temperature=0.1,
-                response_mime_type="application/json",
-                response_json_schema=schema_cls.model_json_schema(),
-            )
+            fallback_kwargs: dict[str, Any] = {
+                "system_instruction": system_instruction,
+                "response_mime_type": "application/json",
+                "response_json_schema": schema_cls.model_json_schema(),
+            }
+            if thinking_config is not None:
+                fallback_kwargs["thinking_config"] = thinking_config
             response = client.models.generate_content(
                 model=model,
                 contents=prompt,
-                config=fallback_config,
+                config=types.GenerateContentConfig(**fallback_kwargs),
             )
         else:
             raise
@@ -186,6 +213,7 @@ def run_stateless_audit(run_id: str, batch: PayoutBatch) -> AuditResponse:
         system_instruction=system_instruction,
         prompt=prompt,
         schema_cls=_StatelessCheckOutput,
+        thinking_level="LOW",
     )
 
     reason = parsed.merchant_reason.strip() or "Passed stateless KYC and cap checks (Memory OFF)"
@@ -305,6 +333,7 @@ async def run_memory_audit(
         risk_auditor_sys,
         context_json,
         _PersonaOutput,
+        settings.FAST_THINKING_LEVEL,
     )
     ops_task = asyncio.to_thread(
         generate_structured,
@@ -312,6 +341,7 @@ async def run_memory_audit(
         payments_ops_sys,
         context_json,
         _PersonaOutput,
+        settings.FAST_THINKING_LEVEL,
     )
     (auditor_raw, auditor_usage), (ops_raw, ops_usage) = await asyncio.gather(
         auditor_task,
@@ -368,12 +398,16 @@ async def run_memory_audit(
         "6) Cite ONLY evidence_id values explicitly present in recalled_evidence."
     )
 
+    arbiter_thinking = (
+        settings.ESCALATION_THINKING_LEVEL if escalated else settings.FAST_THINKING_LEVEL
+    )
     arbiter_raw, arbiter_usage = await asyncio.to_thread(
         generate_structured,
         arbiter_model,
         arbiter_sys,
         arbiter_prompt,
         _ArbiterOutput,
+        arbiter_thinking,
     )
 
     # Reconcile merchant partition and totals strictly from input batch payouts.

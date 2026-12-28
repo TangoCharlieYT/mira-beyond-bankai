@@ -1,3 +1,8 @@
+---
+name: mira
+description: MIRA project guardrails, Google GenAI and Cloud Run rules, TypeScript discipline, and Role A/B boundaries.
+---
+
 # MIRA — Active Agent Skills & Guardrails
 
 Prioritize **Google Cloud / GenAI skills (`google/skills`)** patterns alongside `./AGENTS.md` and `./contracts/api_contract.md`.

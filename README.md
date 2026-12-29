@@ -7,8 +7,8 @@
 [![Event](https://img.shields.io/badge/Event-Gemini_4_Sprints_2026-4F46E5)](https://github.com/TangoCharlieYT/mira-beyond-bankai)
 [![Team](https://img.shields.io/badge/Team-Beyond_Bankai-0284C7)](https://github.com/TangoCharlieYT/mira-beyond-bankai)
 [![Track](https://img.shields.io/badge/Track-Finance_%26_Payments-059669)](https://github.com/TangoCharlieYT/mira-beyond-bankai)
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_App-2563EB)](https://YOUR_LIVE_WEBSITE_LINK_HERE)
-[![Demo Video](https://img.shields.io/badge/Demo_Video-YouTube-DC2626)](https://YOUR_YOUTUBE_VIDEO_LINK_HERE)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_App-2563EB)](https://mira-beyond-bankai-230852938009.asia-south1.run.app/)
+[![Demo Video](https://img.shields.io/badge/Demo_Video-YouTube-DC2626)](https://youtu.be/4BIgJJPBSMM)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981)](./LICENSE)
 
 > **Advisory prototype · Synthetic data only.** MIRA does not move real funds or process PII.

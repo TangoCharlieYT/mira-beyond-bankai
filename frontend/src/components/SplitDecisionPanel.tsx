@@ -1,19 +1,72 @@
-import { CheckCircle2, PauseCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, CheckCircle2, PauseCircle } from 'lucide-react';
 import type { SplitDecision, SplitMerchantDecision } from '../api';
 import { formatInrCompact, formatInrExact, formatPercent } from '../format';
 
 interface SplitDecisionPanelProps {
   split: SplitDecision;
+  baselineSplit?: SplitDecision | null;
+  memoryEnabled?: boolean;
   onHighlightEvidence: (evidenceId: string) => void;
+}
+
+function useCountUp(target: number, durationMs = 600): number {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    const start = performance.now();
+    let frameId = 0;
+
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      const progress = Math.min(1, elapsed / durationMs);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setValue(Math.round(target * eased));
+      if (progress < 1) {
+        frameId = window.requestAnimationFrame(tick);
+      } else {
+        setValue(target);
+      }
+    };
+
+    setValue(0);
+    frameId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [target, durationMs]);
+
+  return value;
 }
 
 export function SplitDecisionPanel({
   split,
+  baselineSplit = null,
+  memoryEnabled = false,
   onHighlightEvidence,
 }: SplitDecisionPanelProps) {
   const totalInr = split.approved_total_inr + split.held_total_inr;
   const approvedRatio = totalInr > 0 ? (split.approved_total_inr / totalInr) * 100 : 0;
   const heldRatio = totalInr > 0 ? (split.held_total_inr / totalInr) * 100 : 0;
+
+  const animatedApprovedInr = useCountUp(split.approved_total_inr, 600);
+  const animatedHeldInr = useCountUp(split.held_total_inr, 600);
+
+  const [barWidths, setBarWidths] = useState({ approved: 0, held: 0 });
+
+  useEffect(() => {
+    setBarWidths({ approved: 0, held: 0 });
+    const frameId = window.requestAnimationFrame(() => {
+      setBarWidths({ approved: approvedRatio, held: heldRatio });
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [approvedRatio, heldRatio, split.approved_count, split.held_count]);
+
+  const showDeltaStrip = baselineSplit !== null && memoryEnabled;
+  const deltaOnClass =
+    split.held_count === 0
+      ? 'border-[#CEEAD6] bg-[#E6F4EA] text-[#137333]'
+      : split.approved_count === 0
+        ? 'border-[#FAD2CF] bg-[#FCE8E6] text-[#C5221F]'
+        : 'border-[#FEEFC3] bg-[#FEF7E0] text-[#B06000]';
 
   return (
     <section className="g-panel overflow-hidden">
@@ -37,36 +90,69 @@ export function SplitDecisionPanel({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tabular-nums">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] tabular-nums">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CEEAD6] bg-[#E6F4EA] px-3 py-0.5 font-semibold text-[#137333]">
             <span className="h-2 w-2 rounded-full bg-[#137333]" />
             <strong>{split.approved_count}</strong> Approved (
-            {formatInrCompact(split.approved_total_inr)},{' '}
-            {formatPercent(split.approved_total_inr, totalInr)})
+            <span className="font-mono">{formatInrCompact(animatedApprovedInr)}</span>,{' '}
+            <span className="font-mono">
+              {formatPercent(split.approved_total_inr, totalInr)}
+            </span>
+            )
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FAD2CF] bg-[#FCE8E6] px-3 py-0.5 font-semibold text-[#C5221F]">
             <span className="h-2 w-2 rounded-full bg-[#C5221F]" />
             <strong>{split.held_count}</strong> Held (
-            {formatInrCompact(split.held_total_inr)},{' '}
-            {formatPercent(split.held_total_inr, totalInr)})
+            <span className="font-mono">{formatInrCompact(animatedHeldInr)}</span>,{' '}
+            <span className="font-mono">
+              {formatPercent(split.held_total_inr, totalInr)}
+            </span>
+            )
           </span>
         </div>
       </div>
 
       <div className="p-5">
+        {showDeltaStrip && baselineSplit && (
+          <div className="held-row-enter mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E8ECF2] bg-[#F6F8FC] px-3.5 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center gap-2 tabular-nums">
+              <span className="inline-flex items-center rounded-full border border-[#CEEAD6] bg-[#E6F4EA] px-2.5 py-0.5 text-[11px] font-semibold text-[#137333]">
+                Memory OFF: {baselineSplit.approved_count} Approved ·{' '}
+                {baselineSplit.held_count} Held
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#5F6368]" />
+              <span
+                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${deltaOnClass}`}
+              >
+                Memory ON: {split.approved_count} Approved · {split.held_count} Held
+                {split.held_total_inr > 0 ? (
+                  <>
+                    {' '}
+                    (
+                    <span className="font-mono">
+                      {formatInrCompact(split.held_total_inr)}
+                    </span>{' '}
+                    protected)
+                  </>
+                ) : null}
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Stacked proportional bar */}
         <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#E8EAED]">
           {approvedRatio > 0 && (
             <div
-              className="h-full bg-[#34A853] transition-all duration-500"
-              style={{ width: `${approvedRatio}%` }}
+              className="h-full bg-[#34A853] transition-all duration-700 ease-out"
+              style={{ width: `${barWidths.approved}%` }}
               title={`Approved: ${formatInrExact(split.approved_total_inr)}`}
             />
           )}
           {heldRatio > 0 && (
             <div
-              className="h-full bg-[#EA4335] transition-all duration-500"
-              style={{ width: `${heldRatio}%` }}
+              className="h-full bg-[#EA4335] transition-all duration-700 ease-out"
+              style={{ width: `${barWidths.held}%` }}
               title={`Held: ${formatInrExact(split.held_total_inr)}`}
             />
           )}
@@ -77,7 +163,7 @@ export function SplitDecisionPanel({
           <MerchantGroup
             title="Approved to Settle"
             count={split.approved_count}
-            totalInr={split.approved_total_inr}
+            totalInr={animatedApprovedInr}
             share={formatPercent(split.approved_total_inr, totalInr)}
             merchants={split.approved_merchants}
             variant="approved"
@@ -88,7 +174,7 @@ export function SplitDecisionPanel({
           <MerchantGroup
             title="Held for Review"
             count={split.held_count}
-            totalInr={split.held_total_inr}
+            totalInr={animatedHeldInr}
             share={formatPercent(split.held_total_inr, totalInr)}
             merchants={split.held_merchants}
             variant="held"
@@ -153,8 +239,8 @@ function MerchantGroup({
             {title}
           </h3>
           {gatewayLabel && (
-            <span className="rounded-full border border-[#CEEAD6] bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-[#137333]">
-              via {gatewayLabel}
+            <span className="rounded-full border border-[#CEEAD6] bg-white px-2 py-0.5 text-[10px] font-bold text-[#137333]">
+              via <span className="font-mono">{gatewayLabel}</span>
             </span>
           )}
         </div>
@@ -173,10 +259,13 @@ function MerchantGroup({
         </div>
       ) : (
         <div className="divide-y divide-[#E8EAED] bg-white">
-          {merchants.map((merchant) => (
+          {merchants.map((merchant, idx) => (
             <div
-              key={merchant.merchant_id}
-              className="px-4 py-2.5 transition-colors hover:bg-[#F8F9FA]"
+              key={`${merchant.merchant_id}-${count}`}
+              className={`px-4 py-2.5 transition-colors hover:bg-[#F8F9FA] ${
+                isApproved ? '' : 'held-row-enter'
+              }`}
+              style={isApproved ? undefined : { animationDelay: `${Math.min(idx * 65, 390)}ms` }}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">

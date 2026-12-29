@@ -10,7 +10,7 @@ export function UpdatesTicker() {
   return (
     <div className="mx-auto w-full max-w-7xl px-6 pt-4">
       <div className="flex items-center overflow-hidden rounded-full border border-[#E0E2E7] bg-white shadow-[0_1px_2px_rgba(60,64,67,0.04)]">
-        <span className="shrink-0 border-r border-[#E0E2E7] bg-[#E8F0FE] px-4 py-2 font-mono text-[11px] font-semibold tracking-wide text-[#174EA6]">
+        <span className="shrink-0 border-r border-[#E0E2E7] bg-[#E8F0FE] px-4 py-2 text-[11px] font-semibold tracking-wide text-[#174EA6]">
           Updates
         </span>
 

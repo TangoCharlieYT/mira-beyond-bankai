@@ -8,6 +8,7 @@ interface PolicyRegistryProps {
   isLoading: boolean;
   error: string | null;
   highlightedPolicyId: string | null;
+  recalledPolicyIds: string[];
   onRefresh: () => void;
 }
 
@@ -18,6 +19,7 @@ export function PolicyRegistry({
   isLoading,
   error,
   highlightedPolicyId,
+  recalledPolicyIds,
   onRefresh,
 }: PolicyRegistryProps) {
   const [filter, setFilter] = useState<PolicyFilter>('all');
@@ -35,7 +37,7 @@ export function PolicyRegistry({
           <h2 className="text-[13px] font-bold tracking-tight text-[#1F1F1F]">
             Policy Registry
           </h2>
-          <span className="rounded-full border border-[#E8ECF2] bg-[#F6F8FC] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#5F6368] tabular-nums">
+          <span className="rounded-full border border-[#E8ECF2] bg-[#F6F8FC] px-2.5 py-0.5 text-[10px] font-semibold text-[#5F6368] tabular-nums">
             {policies.length} active
           </span>
         </div>
@@ -106,12 +108,21 @@ export function PolicyRegistry({
           <div className="divide-y divide-[#E8ECF2] rounded-xl border border-[#E8ECF2]">
             {visiblePolicies.map((policy) => {
               const isCompiled = policy.origin === 'hitl_compiled';
+              const isNewestCompiled = isCompiled && policies[0]?.policy_id === policy.policy_id;
+              const isRecalled = recalledPolicyIds.includes(policy.policy_id);
               const isNew = highlightedPolicyId === policy.policy_id;
+              const showRecallRing = isRecalled || isNewestCompiled;
               return (
                 <article
                   key={policy.policy_id}
-                  className={`p-4 transition-colors ${
-                    isNew ? 'bg-[#E6F4EA]/55' : 'bg-white hover:bg-[#F6F8FC]'
+                  className={`relative p-4 transition-all ${
+                    isRecalled
+                      ? 'bg-[#E6F4EA]/55 ring-2 ring-inset ring-[#34A853]/40'
+                      : isNewestCompiled
+                        ? 'bg-[#FEF7E0]/45 ring-2 ring-inset ring-[#FBBC05]/50'
+                        : isNew
+                          ? 'bg-[#E6F4EA]/55'
+                          : 'bg-white hover:bg-[#F6F8FC]'
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -123,14 +134,26 @@ export function PolicyRegistry({
                         {policy.title}
                       </h3>
                       <span
-                        className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide ${
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide ${
                           isCompiled
                             ? 'border-[#FEEFC3] bg-[#FEF7E0] text-[#B06000]'
                             : 'border-[#E8ECF2] bg-[#F6F8FC] text-[#5F6368]'
-                        }`}
+                        } ${showRecallRing ? 'animate-pulse' : ''}`}
                       >
+                        {showRecallRing && (
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isRecalled ? 'bg-[#1E8E3E]' : 'bg-[#F9AB00]'
+                            }`}
+                          />
+                        )}
                         {isCompiled ? 'hitl_compiled' : 'seeded'}
                       </span>
+                      {isRecalled && (
+                        <span className="rounded-full border border-[#CEEAD6] bg-[#E6F4EA] px-2 py-0.5 text-[10px] font-semibold text-[#137333]">
+                          Recalled
+                        </span>
+                      )}
                     </div>
 
                     <span className="font-mono text-[10px] text-[#5F6368] tabular-nums">

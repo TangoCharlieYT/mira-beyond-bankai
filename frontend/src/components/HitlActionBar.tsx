@@ -56,13 +56,13 @@ export function HitlActionBar({
             Human-in-the-Loop Risk Officer Decision
           </h2>
           {hitlRequired && (
-            <span className="rounded-full border border-[#FEEFC3] bg-[#FEF7E0] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-[#B06000]">
+            <span className="rounded-full border border-[#FEEFC3] bg-[#FEF7E0] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#B06000]">
               Review Required
             </span>
           )}
         </div>
-        <span className="rounded-full border border-[#E0E2E7] bg-white px-2.5 py-0.5 font-mono text-[10px] text-[#5F6368]">
-          Audit run {auditRunId}
+        <span className="rounded-full border border-[#E0E2E7] bg-white px-2.5 py-0.5 text-[10px] text-[#5F6368]">
+          Audit run <span className="font-mono">{auditRunId}</span>
         </span>
       </div>
 
@@ -93,7 +93,7 @@ export function HitlActionBar({
             disabled={isSubmitting}
             aria-label="Signed by"
             placeholder="Risk Officer"
-            className="w-full rounded-lg border border-[#DADCE0] bg-[#F8F9FA] px-3 py-2 font-mono text-xs text-[#3C4043] transition focus:border-[#1A73E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/15 disabled:bg-[#F1F3F4] lg:w-40"
+            className="w-full rounded-lg border border-[#DADCE0] bg-[#F8F9FA] px-3 py-2 text-xs text-[#3C4043] transition focus:border-[#1A73E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/15 disabled:bg-[#F1F3F4] lg:w-40"
           />
 
           <div className="flex shrink-0 items-center gap-2">

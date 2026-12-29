@@ -18,6 +18,7 @@ import {
 import { Header } from './components/Header';
 import { UpdatesTicker } from './components/UpdatesTicker';
 import { ScenarioBar } from './components/ScenarioBar';
+import { AuditProgressStepper } from './components/AuditProgressStepper';
 import { BatchOverviewCard } from './components/BatchOverviewCard';
 import { EvidenceAndPersonaPanel } from './components/EvidenceAndPersonaPanel';
 import { SplitDecisionPanel } from './components/SplitDecisionPanel';
@@ -136,6 +137,11 @@ export function App() {
   const baselineAudit = selectedScenarioId
     ? (baselineByScenario[selectedScenarioId] ?? null)
     : null;
+  const recalledPolicyIds = activeAudit
+    ? activeAudit.recalled_evidence
+        .filter((ev) => ev.evidence_type === 'policy')
+        .map((ev) => ev.evidence_id)
+    : [];
 
   const handleSelectScenario = (scenarioId: string) => {
     setSelectedScenarioId(scenarioId);
@@ -239,17 +245,21 @@ export function App() {
   };
 
   const handleHighlightEvidence = (evidenceId: string) => {
-    setHighlightedEvidenceId(evidenceId);
-    const el = document.getElementById(`evidence-${evidenceId}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
     if (highlightTimerRef.current !== null) {
       window.clearTimeout(highlightTimerRef.current);
     }
+    // Reset then re-apply on next frame so clicking the same chip replays the 1.2s pulse.
+    setHighlightedEvidenceId(null);
+    window.requestAnimationFrame(() => {
+      setHighlightedEvidenceId(evidenceId);
+      const el = document.getElementById(`evidence-${evidenceId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
     highlightTimerRef.current = window.setTimeout(() => {
       setHighlightedEvidenceId(null);
-    }, 1800);
+    }, 1250);
   };
 
   return (
@@ -270,7 +280,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setResetNotice(null)}
-              className="g-tab font-mono text-[10px] font-bold text-[#1A73E8]"
+              className="g-tab text-[10px] font-bold text-[#1A73E8]"
             >
               DISMISS
             </button>
@@ -292,6 +302,8 @@ export function App() {
           onRetryLoadScenarios={() => void loadScenarios()}
         />
 
+        {isAuditing && <AuditProgressStepper memoryEnabled={memoryEnabled} />}
+
         <BatchOverviewCard
           scenario={selectedScenario}
           audit={activeAudit}
@@ -310,6 +322,8 @@ export function App() {
 
             <SplitDecisionPanel
               split={activeAudit.split_decision}
+              baselineSplit={baselineAudit?.split_decision ?? null}
+              memoryEnabled={activeAudit.memory_enabled}
               onHighlightEvidence={handleHighlightEvidence}
             />
 
@@ -331,6 +345,7 @@ export function App() {
           isLoading={policiesLoading}
           error={policiesError}
           highlightedPolicyId={highlightedPolicyId}
+          recalledPolicyIds={recalledPolicyIds}
           onRefresh={() => void loadPolicies()}
         />
       </main>

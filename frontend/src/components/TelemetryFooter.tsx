@@ -113,7 +113,7 @@ export function TelemetryFooter({
       {/* Calm institutional copyright & LinkedIn attribution bar */}
       <div className="bg-[#F1F3F4] px-6 py-3 text-[11px] text-[#5F6368]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
-          <span>© Copyright 2026 Dhruv Bhola &amp; Yash Thakare. All Rights Reserved.</span>
+          <span>© Copyright 2026 Beyond Bankai. All Rights Reserved.</span>
 
           <span className="flex flex-wrap items-center gap-1.5">
             <span>Built by</span>

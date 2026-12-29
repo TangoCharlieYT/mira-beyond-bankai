@@ -74,13 +74,13 @@ export function Header({ health, healthError, isResetting, onReset }: HeaderProp
             <Radio
               className={`h-3 w-3 ${isOnline ? 'animate-pulse text-[#137333]' : ''}`}
             />
-            <span className="font-mono text-[10px] font-bold tracking-tight">
+            <span className="text-[10px] font-bold tracking-tight">
               {isOnline ? 'API OK' : healthError ? 'OFFLINE' : 'CONNECTING'}
             </span>
           </div>
 
           {health && (
-            <div className="hidden items-center gap-2 rounded-full border border-[#E0E2E7] bg-[#F8F9FA] px-3 py-1 font-mono text-[10px] font-semibold text-[#5F6368] tabular-nums md:inline-flex">
+            <div className="hidden items-center gap-2 rounded-full border border-[#E0E2E7] bg-[#F8F9FA] px-3 py-1 text-[10px] font-semibold text-[#5F6368] tabular-nums md:inline-flex">
               <span>{health.seeded_incidents} incidents</span>
               <span className="text-[#DADCE0]">|</span>
               <span>{health.active_policies} policies</span>

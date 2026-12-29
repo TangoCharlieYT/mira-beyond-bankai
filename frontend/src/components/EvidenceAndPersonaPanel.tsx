@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Activity, Scale, ShieldAlert, Sparkles } from 'lucide-react';
 import type { AuditResponse, PersonaOpinion } from '../api';
 import { getSeverityClass } from '../format';
@@ -17,6 +17,20 @@ export function EvidenceAndPersonaPanel({
   onHighlightEvidence,
 }: EvidenceAndPersonaPanelProps) {
   const [activeTab, setActiveTab] = useState<InsightsTab>('all');
+
+  useEffect(() => {
+    if (!highlightedEvidenceId) return;
+    if (activeTab === 'debate') {
+      setActiveTab('all');
+    }
+    const frameId = window.requestAnimationFrame(() => {
+      const el = document.getElementById(`evidence-${highlightedEvidenceId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [highlightedEvidenceId, activeTab]);
 
   // Mandatory Memory OFF state when persona_audit is null
   if (audit.persona_audit === null) {
@@ -40,7 +54,7 @@ export function EvidenceAndPersonaPanel({
               </p>
             </div>
           </div>
-          <span className="rounded-md border border-[#E8EAED] bg-[#F8F9FA] px-2.5 py-1 font-mono text-[10px] font-bold text-[#5F6368]">
+          <span className="rounded-md border border-[#E8EAED] bg-[#F8F9FA] px-2.5 py-1 text-[10px] font-bold text-[#5F6368] tabular-nums">
             0 evidence recalled
           </span>
         </div>
@@ -73,7 +87,7 @@ export function EvidenceAndPersonaPanel({
           </p>
         </div>
         {audit.telemetry.escalated && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#FEEFC3] bg-[#FEF7E0] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-[#B06000]">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#FEEFC3] bg-[#FEF7E0] px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-[#B06000]">
             <Sparkles className="h-3 w-3" />
             Arbiter Escalated
           </span>
@@ -116,10 +130,10 @@ export function EvidenceAndPersonaPanel({
         {(activeTab === 'all' || activeTab === 'evidence') && (
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#5F6368]">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#5F6368]">
                 Recalled Evidence
               </h3>
-              <span className="font-mono text-[11px] font-semibold text-[#80868B] tabular-nums">
+              <span className="text-[11px] font-semibold text-[#80868B] tabular-nums">
                 {evidence.length} matched
               </span>
             </div>
@@ -137,9 +151,7 @@ export function EvidenceAndPersonaPanel({
                       key={item.evidence_id}
                       id={`evidence-${item.evidence_id}`}
                       className={`g-card flex flex-col rounded-xl p-4 ${
-                        isHighlighted
-                          ? 'evidence-pulse border-[#EA4335] bg-[#FCE8E6]/45'
-                          : ''
+                        isHighlighted ? 'evidence-spotlight bg-[#E8F0FE]/40' : ''
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -147,12 +159,12 @@ export function EvidenceAndPersonaPanel({
                           <span className="font-mono text-[11px] font-bold text-[#1A73E8]">
                             {item.evidence_id}
                           </span>
-                          <span className="rounded border border-[#E8EAED] bg-[#F8F9FA] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#5F6368]">
+                          <span className="rounded border border-[#E8EAED] bg-[#F8F9FA] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#5F6368]">
                             {item.evidence_type}
                           </span>
                         </div>
                         <span
-                          className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold ${getSeverityClass(item.severity)}`}
+                          className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${getSeverityClass(item.severity)}`}
                         >
                           {item.severity}
                         </span>
@@ -181,7 +193,7 @@ export function EvidenceAndPersonaPanel({
         {(activeTab === 'all' || activeTab === 'debate') && (
           <div className="space-y-3.5">
             {activeTab === 'all' && (
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#5F6368]">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#5F6368]">
                 Dual-Persona Assessment
               </h3>
             )}
@@ -202,7 +214,7 @@ export function EvidenceAndPersonaPanel({
             </div>
 
             <div className="rounded-xl border border-[#D2E3FC] bg-[#E8F0FE]/55 p-4">
-              <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#1A73E8]">
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#1A73E8]">
                 <Scale className="h-3.5 w-3.5" />
                 <span>Arbiter Synthesis</span>
               </div>
@@ -253,7 +265,7 @@ function PersonaCard({
           </h4>
         </div>
         <span
-          className={`rounded border px-2 py-0.5 font-mono text-[10px] font-bold ${badgeStyle}`}
+          className={`rounded border px-2 py-0.5 text-[10px] font-bold ${badgeStyle}`}
         >
           {opinion.stance}
         </span>
@@ -268,7 +280,7 @@ function PersonaCard({
 
       {opinion.cited_evidence_ids.length > 0 && (
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3.5">
-          <span className="font-mono text-[10px] text-[#80868B]">Citations:</span>
+          <span className="text-[10px] text-[#80868B]">Citations:</span>
           {opinion.cited_evidence_ids.map((id) => (
             <button
               key={id}

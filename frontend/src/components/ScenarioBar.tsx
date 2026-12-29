@@ -280,7 +280,7 @@ export function ScenarioBar({
         <div className="flex items-center gap-2.5 text-[13px] font-bold tracking-tight text-[#1F1F1F]">
           <span>Payout Batch Scenarios</span>
           {scenarios.length > 0 && (
-            <span className="rounded-full border border-[#E8ECF2] bg-[#F6F8FC] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#5F6368] tabular-nums">
+            <span className="rounded-full border border-[#E8ECF2] bg-[#F6F8FC] px-2.5 py-0.5 text-[10px] font-semibold text-[#5F6368] tabular-nums">
               {scenarios.length} loaded
             </span>
           )}
@@ -408,9 +408,9 @@ export function ScenarioBar({
                   <div className="mt-2 line-clamp-2 text-[13px] font-bold leading-snug text-[#202124]">
                     {scenario.label}
                   </div>
-                  <div className="mt-auto flex items-center justify-between border-t border-[#E8EAED] pt-2.5 font-mono text-[11px] text-[#5F6368] tabular-nums">
+                  <div className="mt-auto flex items-center justify-between border-t border-[#E8EAED] pt-2.5 text-[11px] text-[#5F6368] tabular-nums">
                     <span>{scenario.payload.payouts.length} merchants</span>
-                    <span className="font-bold text-[#202124]">
+                    <span className="font-mono font-bold text-[#202124]">
                       {formatInrCompact(totalInr)}
                     </span>
                   </div>
@@ -427,7 +427,7 @@ export function ScenarioBar({
           <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-[#5F6368]">
             {selectedScenario ? (
               <>
-                <span className="mr-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5F6368]">
+                <span className="mr-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#5F6368]">
                   EXPECTED
                 </span>
                 {parseExpectedPills(selectedScenario.expected_demo_behavior).map(
@@ -468,7 +468,7 @@ export function ScenarioBar({
               <span>Custom JSON</span>
               {isDirty && (
                 <span
-                  className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${
+                  className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${
                     liveValidation?.ok === false
                       ? 'bg-[#FCE8E6] text-[#D93025]'
                       : 'bg-[#FEF7E0] text-[#B06000]'
@@ -491,18 +491,18 @@ export function ScenarioBar({
             <Pin className="h-3 w-3 text-[#1A73E8]" />
             <span className="font-semibold text-[#202124]">Baseline (OFF):</span>
             <span
-              className={`rounded border px-1.5 py-0.2 font-mono text-[10px] font-bold ${getVerdictMeta(baselineAudit.verdict).badgeClass}`}
+              className={`rounded border px-1.5 py-0.2 text-[10px] font-bold ${getVerdictMeta(baselineAudit.verdict).badgeClass}`}
             >
               {baselineAudit.verdict}
             </span>
-            <span className="font-mono text-[10px] text-[#5F6368] tabular-nums">
+            <span className="text-[10px] text-[#5F6368] tabular-nums">
               {baselineAudit.split_decision.approved_count} approved ·{' '}
               {baselineAudit.split_decision.held_count} held ·{' '}
               {baselineAudit.recalled_evidence.length} evidence
             </span>
           </div>
         ) : (
-          <span className="font-mono text-[10px] font-medium text-[#5F6368]">
+          <span className="text-[10px] font-medium text-[#5F6368]">
             Run Memory OFF first to pin the stateless baseline
           </span>
         )}
@@ -513,27 +513,28 @@ export function ScenarioBar({
         <div className="border-t border-[#E8EAED] bg-[#F8F9FA] px-5 py-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#5F6368]">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#5F6368]">
                 PayoutBatch JSON Payload
               </span>
               {jsonError ? (
-                <span className="inline-flex items-center gap-1 rounded border border-[#FAD2CF] bg-[#FCE8E6] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#D93025]">
+                <span className="inline-flex items-center gap-1 rounded border border-[#FAD2CF] bg-[#FCE8E6] px-1.5 py-0.5 text-[10px] font-bold text-[#D93025]">
                   <ShieldAlert className="h-3 w-3" />
                   Invalid
                 </span>
               ) : liveValidation?.ok ? (
-                <span className="inline-flex items-center gap-1 rounded border border-[#CEEAD6] bg-[#E6F4EA] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1E8E3E]">
+                <span className="inline-flex items-center gap-1 rounded border border-[#CEEAD6] bg-[#E6F4EA] px-1.5 py-0.5 text-[10px] font-bold text-[#1E8E3E]">
                   <CheckCircle2 className="h-3 w-3" />
                   Valid ({liveValidation.batch.payouts.length} merchants)
                 </span>
               ) : liveValidation && !liveValidation.ok ? (
-                <span className="inline-flex items-center gap-1 rounded border border-[#FAD2CF] bg-[#FCE8E6] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#D93025]">
+                <span className="inline-flex items-center gap-1 rounded border border-[#FAD2CF] bg-[#FCE8E6] px-1.5 py-0.5 text-[10px] font-bold text-[#D93025]">
                   <ShieldAlert className="h-3 w-3" />
                   Invalid
                 </span>
               ) : (
-                <span className="font-mono text-[10px] text-[#5F6368]">
-                  Matches {selectedScenario.scenario_id}
+                <span className="text-[10px] text-[#5F6368]">
+                  Matches{' '}
+                  <span className="font-mono">{selectedScenario.scenario_id}</span>
                 </span>
               )}
             </div>

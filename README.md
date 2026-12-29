@@ -21,8 +21,8 @@
 - **Team Name:** Beyond Bankai
 - **Built At:** Gemini 4 Sprints — Hyderabad Edition (2026)
 - **Repository:** https://github.com/TangoCharlieYT/mira-beyond-bankai
-- **Live Website:** [Try MIRA Live](https://YOUR_LIVE_WEBSITE_LINK_HERE)
-- **Demo Video:** [Watch Walkthrough on YouTube](https://YOUR_YOUTUBE_VIDEO_LINK_HERE)
+- **Live Website:** [Try MIRA Live](https://mira-beyond-bankai-230852938009.asia-south1.run.app/)
+- **Demo Video:** [Watch Walkthrough on YouTube](https://youtu.be/4BIgJJPBSMM)
 
 ### Team Members
 
